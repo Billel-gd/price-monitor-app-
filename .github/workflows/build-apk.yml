@@ -40,6 +40,11 @@ jobs:
 
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android-app/local.properties
 
+          cat << 'EOF' > android-app/gradle.properties
+          android.useAndroidX=true
+          android.enableJetifier=true
+          EOF
+
           cat << 'EOF' > android-app/settings.gradle
           rootProject.name = "MarketMonitor"
           include ':app'
