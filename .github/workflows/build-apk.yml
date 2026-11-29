@@ -18,12 +18,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Android WebView project
+      - name: Prepare Android WebView project & SDK
         run: |
           set -e
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
           mkdir -p android-app/app/src/main/java/com/marketmonitor/app
           mkdir -p android-app/app/src/main/res/values
           mkdir -p android-app/app/src/main/assets
@@ -33,6 +37,8 @@ jobs:
           else
             printf '<h1>Market Monitor</h1><p>index.html not found in repository root.</p>' > android-app/app/src/main/assets/index.html
           fi
+
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android-app/local.properties
 
           cat << 'EOF' > android-app/settings.gradle
           rootProject.name = "MarketMonitor"
@@ -186,6 +192,8 @@ jobs:
       - name: Build Debug APK
         run: |
           set -e
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
           sudo apt-get update && sudo apt-get install -y gradle
           cd android-app
           gradle assembleDebug --no-daemon
