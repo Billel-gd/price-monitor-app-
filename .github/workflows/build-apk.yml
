@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build APK
 
 on:
   push:
@@ -9,5 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "Build workflow detected"
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check index.html
+        run: ls -la index.html || true
